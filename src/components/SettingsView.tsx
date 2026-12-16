@@ -95,6 +95,32 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         />
       </div>
 
+      {/* Direct Private On-Device Gemini API Key (Fastest way on iPhone!) */}
+      <div className="card-duo p-5 space-y-3 border-owl-300 dark:border-owl-800">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="font-black text-owl-700 dark:text-owl-300">
+              🔑 手機專屬 Gemini API Key（3 秒啟用 AI 一鍵補齊）
+            </div>
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">
+              GitHub Pages 為了安全不會內含您的 <code>.env</code> 金鑰。把您的 <code>GOOGLE_API_KEY</code> 貼在這裡，只會存在這支 iPhone 本機，完全不會外洩，馬上就能用中文 AI 一鍵補齊與 TOEIC 例句改寫！
+            </p>
+          </div>
+          {settings.localGeminiKey.trim() && (
+            <span className="shrink-0 text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+              ✅ 已啟用
+            </span>
+          )}
+        </div>
+        <input
+          type="password"
+          value={settings.localGeminiKey}
+          onChange={(e) => onUpdateSettings({ localGeminiKey: e.target.value })}
+          placeholder="貼上您的 AIzaSy... Gemini API Key（僅存本機）"
+          className="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#14111E] text-sm font-bold focus:outline-none focus:border-owl-500"
+        />
+      </div>
+
       {/* Google Apps Script Cloud Sync + Secure Gemini Proxy */}
       <div className="card-duo p-5 space-y-4">
         <div className="flex items-start justify-between gap-2">

@@ -27,6 +27,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   darkMode: false,
   gasUrl: '',
   syncPin: '',
+  localGeminiKey: '',
   lastSyncedAt: null,
 };
 

@@ -17,14 +17,14 @@ export interface EnrichedWordPayload {
   exampleZh: string;
   exampleLevel: string;
   tags: string[];
-  source: 'gemini-gas' | 'gemini-local' | 'free-dict';
+  source: 'gemini-gas' | 'gemini-local' | 'gemini-device' | 'free-dict';
 }
 
 export interface RegeneratedExamplePayload {
   example: string;
   exampleZh: string;
   exampleLevel: string;
-  source: 'gemini-gas' | 'gemini-local';
+  source: 'gemini-gas' | 'gemini-local' | 'gemini-device';
 }
 
 let cachedLocalStatus: boolean | null = null;
@@ -53,8 +53,8 @@ export async function checkLocalGeminiAvailable(): Promise<boolean> {
 async function callGeminiPrompt(
   prompt: string,
   settings: AppSettings
-): Promise<{ text: string; source: 'gemini-gas' | 'gemini-local' }> {
-  // 1. Prefer Google Apps Script secure backend if configured (works on GitHub Pages & iPhone!)
+): Promise<{ text: string; source: 'gemini-gas' | 'gemini-local' | 'gemini-device' }> {
+  // 1. Prefer Google Apps Script secure backend if configured
   if (settings.gasUrl.trim()) {
     const res = await fetch(settings.gasUrl.trim(), {
       method: 'POST',
@@ -72,7 +72,7 @@ async function callGeminiPrompt(
     return { text: data.text, source: 'gemini-gas' };
   }
 
-  // 2. Fallback to local Vite dev server proxy reading .env on localhost (never bundled to GitHub Pages)
+  // 2. Local Vite dev server proxy reading .env on localhost (never bundled to GitHub Pages)
   const hasLocal = await checkLocalGeminiAvailable();
   if (hasLocal) {
     const res = await fetch('/api/local-gemini', {
@@ -85,6 +85,34 @@ async function callGeminiPrompt(
       throw new Error(data.error || '本機 Gemini API 呼叫失敗');
     }
     return { text: data.text, source: 'gemini-local' };
+  }
+
+  // 3. Direct call using the user's private on-device Gemini API key (stored ONLY in localStorage)
+  const deviceKey = (settings.localGeminiKey || '').trim().replace(/^["']|["']$/g, '');
+  if (deviceKey) {
+    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    let lastErr = '';
+    for (const model of models) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(deviceKey)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.4,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        return { text, source: 'gemini-device' };
+      }
+      lastErr = data?.error?.message || `HTTP ${res.status}`;
+    }
+    throw new Error(`Gemini API 呼叫失敗：${lastErr}`);
   }
 
   throw new Error('NO_GEMINI_BACKEND');

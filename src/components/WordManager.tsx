@@ -177,27 +177,29 @@ export const WordManager: React.FC<WordManagerProps> = ({
       setForm((prev) => ({
         ...prev,
         word: res.word,
-        meaning: res.meaning || prev.meaning,
-        partOfSpeech: res.partOfSpeech || prev.partOfSpeech,
-        phonetic: res.phonetic || prev.phonetic,
+        meaning: res.meaning,
+        partOfSpeech: res.partOfSpeech,
+        phonetic: res.phonetic,
         emoji: res.emoji || prev.emoji,
-        mnemonic: res.mnemonic || prev.mnemonic,
-        article: res.article || prev.article,
-        plural: res.plural || prev.plural,
-        verbForms: res.verbForms || prev.verbForms,
-        synonyms: res.synonyms || prev.synonyms,
-        antonyms: res.antonyms || prev.antonyms,
-        example: res.example || prev.example,
-        exampleZh: res.exampleZh || prev.exampleZh,
+        mnemonic: res.mnemonic,
+        article: res.article,
+        plural: res.plural,
+        verbForms: res.verbForms,
+        synonyms: res.synonyms,
+        antonyms: res.antonyms,
+        example: res.example,
+        exampleZh: res.exampleZh,
         exampleLevel: res.exampleLevel,
-        tagsText: res.tags.length > 0 ? res.tags.join(', ') : prev.tagsText,
+        tagsText: res.tags.length > 0 ? res.tags.join(', ') : '',
       }));
       const sourceLabel =
         res.source === 'gemini-gas'
-          ? '已透過 Google Apps Script (Gemini) 安全補齊！'
+          ? '已透過 Google Apps Script (Gemini) 依目前等級補齊！'
           : res.source === 'gemini-local'
-          ? '已透過本機 .env (Gemini) 依目前等級補齊！'
-          : '已透過免費英文字典補齊（建議自行補上繁體中文釋義）';
+          ? '已透過電腦本機 .env (Gemini) 依目前等級補齊！'
+          : res.source === 'gemini-device'
+          ? '已透過本裝置 Gemini API Key 依目前等級補齊！'
+          : '⚠️ 目前尚未設定 Gemini Key，僅使用免費英英字典補齊（請至「設定同步」貼上 Gemini API Key 或連結 Google Apps Script 開啟完整中文 AI 補齊）';
       setAiNotice(sourceLabel);
     } catch (err) {
       setAiNotice(`❌ ${err instanceof Error ? err.message : '查詢失敗'}`);

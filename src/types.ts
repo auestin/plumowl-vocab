@@ -153,6 +153,7 @@ export interface AppSettings {
   darkMode: boolean;
   gasUrl: string;
   syncPin: string;
+  localGeminiKey: string;
   lastSyncedAt: number | null;
 }
 
