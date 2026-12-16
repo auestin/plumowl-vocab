@@ -176,6 +176,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
               {syncing ? '正在與 Google Sheets 雙向同步...' : '立即雙向同步'}
             </button>
+            {settings.gasUrl.trim() && (
+              <button
+                type="button"
+                onClick={() => {
+                  const base = `${window.location.origin}${window.location.pathname}`;
+                  const url = `${base}?gas=${encodeURIComponent(settings.gasUrl.trim())}&pin=${encodeURIComponent(settings.syncPin.trim())}`;
+                  navigator.clipboard?.writeText(url);
+                  window.alert('已複製「一鍵設定同步連結」！傳到 iPhone 用 Safari 點開就會自動套用並同步。');
+                }}
+                className="btn-duo-ghost px-3.5 py-2.5 text-xs"
+              >
+                📲 複製手機一鍵設定連結
+              </button>
+            )}
+            {settings.gasUrl.trim() && (
+              <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                ⚡ 背景自動同步已啟用
+              </span>
+            )}
             {settings.lastSyncedAt && (
               <span className="text-xs font-bold text-slate-400">
                 上次同步：{new Date(settings.lastSyncedAt).toLocaleString('zh-TW')}

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   BookOpen,
@@ -59,6 +59,39 @@ export function App() {
   const [syncMessage, setSyncMessage] = useState('');
   const [hasLocalGemini, setHasLocalGemini] = useState(false);
   const [showIosInstallHint, setShowIosInstallHint] = useState(false);
+
+  const dirtyRef = useRef(false);
+  const initialSyncDoneRef = useRef(false);
+  const syncingRef = useRef(false);
+  const latestWordsRef = useRef(words);
+  const latestProfileRef = useRef(profile);
+  const latestSettingsRef = useRef(settings);
+
+  useEffect(() => {
+    latestWordsRef.current = words;
+  }, [words]);
+  useEffect(() => {
+    latestProfileRef.current = profile;
+  }, [profile]);
+  useEffect(() => {
+    latestSettingsRef.current = settings;
+  }, [settings]);
+
+  // Support one-tap setup URL (?gas=...&pin=...) and strip params immediately
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const gas = params.get('gas')?.trim();
+    const pin = params.get('pin')?.trim();
+    if (gas) {
+      setSettings((prev) => ({
+        ...prev,
+        gasUrl: gas,
+        syncPin: pin !== null && pin !== undefined ? pin : prev.syncPin,
+      }));
+      window.history.replaceState({}, '', window.location.pathname);
+      setSyncMessage('✅ 已自動套用雲端同步設定，正在同步 Google Sheets...');
+    }
+  }, []);
 
   // Detect iPhone Safari (not yet added to Home Screen)
   useEffect(() => {
@@ -138,7 +171,51 @@ export function App() {
     setActiveSession({ mode, queue });
   };
 
+  const runSync = async (overrideSettings?: AppSettings, silent = false) => {
+    const targetSettings = overrideSettings || latestSettingsRef.current;
+    if (!targetSettings.gasUrl.trim() || syncingRef.current) return;
+    syncingRef.current = true;
+    setSyncing(true);
+    if (!silent) setSyncMessage('');
+    try {
+      const result = await syncWithGoogleAppsScript(
+        targetSettings,
+        latestWordsRef.current,
+        latestProfileRef.current
+      );
+      dirtyRef.current = false;
+      setWords(result.words);
+      setProfile(result.profile);
+      setSettings((prev) => ({ ...prev, lastSyncedAt: result.syncedAt }));
+      setSyncMessage(`✅ ${result.summary}`);
+    } catch (err) {
+      setSyncMessage(`❌ ${err instanceof Error ? err.message : '同步失敗'}`);
+    } finally {
+      syncingRef.current = false;
+      setSyncing(false);
+    }
+  };
+
+  // Auto-sync once when app launches (or right after gasUrl is configured)
+  useEffect(() => {
+    if (!settings.gasUrl.trim()) return;
+    if (!initialSyncDoneRef.current) {
+      initialSyncDoneRef.current = true;
+      runSync(settings, true);
+    }
+  }, [settings.gasUrl]);
+
+  // Auto-sync 2.5s after any word or study progress change
+  useEffect(() => {
+    if (!dirtyRef.current || !settings.gasUrl.trim()) return;
+    const timer = window.setTimeout(() => {
+      runSync(undefined, true);
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [words, profile, settings.gasUrl, settings.syncPin]);
+
   const handleRateWord = (wordId: string, rating: SrsRating, xpGain: number) => {
+    dirtyRef.current = true;
     setWords((prev) => prev.map((w) => (w.id === wordId ? applySrsReview(w, rating) : w)));
     setProfile((prev) => recordStudyOutcome(prev, rating !== 'again', xpGain));
   };
@@ -149,6 +226,7 @@ export function App() {
     example: string,
     exampleZh: string
   ) => {
+    dirtyRef.current = true;
     const now = Date.now();
     setWords((prev) =>
       prev.map((w) =>
@@ -170,6 +248,7 @@ export function App() {
   };
 
   const handleBulkImport = (imported: VocabWord[]) => {
+    dirtyRef.current = true;
     let added = 0;
     let updated = 0;
     setWords((prev) => {
@@ -213,20 +292,7 @@ export function App() {
   };
 
   const handleSyncNow = async () => {
-    if (syncing) return;
-    setSyncing(true);
-    setSyncMessage('');
-    try {
-      const result = await syncWithGoogleAppsScript(settings, words, profile);
-      setWords(result.words);
-      setProfile(result.profile);
-      updateSettings({ lastSyncedAt: result.syncedAt });
-      setSyncMessage(`✅ ${result.summary}`);
-    } catch (err) {
-      setSyncMessage(`❌ ${err instanceof Error ? err.message : '同步失敗'}`);
-    } finally {
-      setSyncing(false);
-    }
+    await runSync(undefined, false);
   };
 
   // ==================== ACTIVE STUDY SESSION ====================
@@ -552,11 +618,18 @@ export function App() {
             <WordManager
               words={words}
               settings={settings}
-              onAddWord={(w) => setWords((prev) => [w, ...prev])}
-              onUpdateWord={(updated) =>
-                setWords((prev) => prev.map((w) => (w.id === updated.id ? updated : w)))
-              }
-              onDeleteWord={(id) => setWords((prev) => prev.filter((w) => w.id !== id))}
+              onAddWord={(w) => {
+                dirtyRef.current = true;
+                setWords((prev) => [w, ...prev]);
+              }}
+              onUpdateWord={(updated) => {
+                dirtyRef.current = true;
+                setWords((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
+              }}
+              onDeleteWord={(id) => {
+                dirtyRef.current = true;
+                setWords((prev) => prev.filter((w) => w.id !== id));
+              }}
               onBulkImport={handleBulkImport}
               onUpdateWordExample={handleUpdateWordExample}
               onChangeToeic={(lv) => updateSettings({ toeicLevel: lv })}

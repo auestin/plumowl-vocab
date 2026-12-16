@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plumowl-vocab-v3';
+const CACHE_NAME = 'plumowl-vocab-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',
