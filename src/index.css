@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    touch-action: manipulation;
+  }
+
+  /* Prevent iOS Safari auto-zoom when tapping inputs */
+  @media (max-width: 767px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+}
+
+@layer components {
+  .btn-duo {
+    @apply inline-flex items-center justify-center gap-2 font-extrabold rounded-2xl transition-all duration-100 select-none active:translate-y-[3px];
+  }
+
+  .btn-duo-purple {
+    @apply btn-duo bg-owl-600 text-white shadow-[0_4px_0_0_#581C87] hover:bg-owl-500 active:shadow-none;
+  }
+
+  .btn-duo-green {
+    @apply btn-duo bg-duo-green text-white shadow-[0_4px_0_0_#46A302] hover:brightness-105 active:shadow-none;
+  }
+
+  .btn-duo-blue {
+    @apply btn-duo bg-duo-blue text-white shadow-[0_4px_0_0_#1899D6] hover:brightness-105 active:shadow-none;
+  }
+
+  .btn-duo-red {
+    @apply btn-duo bg-duo-red text-white shadow-[0_4px_0_0_#DC2626] hover:brightness-105 active:shadow-none;
+  }
+
+  .btn-duo-orange {
+    @apply btn-duo bg-duo-orange text-white shadow-[0_4px_0_0_#D97706] hover:brightness-105 active:shadow-none;
+  }
+
+  .btn-duo-ghost {
+    @apply btn-duo bg-white dark:bg-[#231F33] text-slate-700 dark:text-slate-100 border-2 border-slate-200 dark:border-slate-700 shadow-[0_3px_0_0_#CBD5E1] dark:shadow-[0_3px_0_0_#0F0D18] hover:border-owl-400 active:shadow-none;
+  }
+
+  .card-duo {
+    @apply bg-white dark:bg-[#1E1A2E] rounded-3xl border-2 border-slate-200/90 dark:border-slate-800 shadow-[0_5px_0_0_rgba(148,163,184,0.22)] dark:shadow-[0_5px_0_0_rgba(0,0,0,0.45)];
+  }
+}
+
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

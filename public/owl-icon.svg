@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#6B21A8"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#7E22CE"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- Ear tufts -->
+  <path d="M132 162 L98 86 L192 128 Z" fill="#6B21A8"/>
+  <path d="M380 162 L414 86 L320 128 Z" fill="#6B21A8"/>
+  <path d="M138 154 L116 104 L180 132 Z" fill="#D8B4FE"/>
+  <path d="M374 154 L396 104 L332 132 Z" fill="#D8B4FE"/>
+  <!-- Wings -->
+  <ellipse cx="108" cy="306" rx="54" ry="86" transform="rotate(-12 108 306)" fill="#581C87"/>
+  <ellipse cx="404" cy="306" rx="54" ry="86" transform="rotate(12 404 306)" fill="#581C87"/>
+  <!-- Main Body -->
+  <ellipse cx="256" cy="282" rx="158" ry="164" fill="url(#body)"/>
+  <!-- Belly -->
+  <ellipse cx="256" cy="348" rx="98" ry="82" fill="#F3E8FF"/>
+  <!-- Belly feathers -->
+  <path d="M214 334 Q226 348 238 334 M244 334 Q256 348 268 334 M274 334 Q286 348 298 334" stroke="#C084FC" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M226 364 Q238 378 250 364 M262 364 Q274 378 286 364" stroke="#C084FC" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <!-- Eye circles -->
+  <circle cx="192" cy="222" r="56" fill="#FFFFFF"/>
+  <circle cx="320" cy="222" r="56" fill="#FFFFFF"/>
+  <circle cx="192" cy="222" r="56" fill="none" stroke="#E9D5FF" stroke-width="8"/>
+  <circle cx="320" cy="222" r="56" fill="none" stroke="#E9D5FF" stroke-width="8"/>
+  <!-- Pupils -->
+  <circle cx="200" cy="224" r="28" fill="#1E1B4B"/>
+  <circle cx="312" cy="224" r="28" fill="#1E1B4B"/>
+  <!-- Sparkles -->
+  <circle cx="212" cy="210" r="10" fill="#FFFFFF"/>
+  <circle cx="324" cy="210" r="10" fill="#FFFFFF"/>
+  <circle cx="188" cy="236" r="5" fill="#FFFFFF"/>
+  <circle cx="300" cy="236" r="5" fill="#FFFFFF"/>
+  <!-- Beak -->
+  <path d="M256 244 L232 276 Q256 296 280 276 Z" fill="#FBBF24"/>
+  <path d="M256 244 L240 268 Q256 278 272 268 Z" fill="#FDE68A"/>
+  <!-- Cheeks -->
+  <ellipse cx="144" cy="264" rx="18" ry="10" fill="#F472B6" opacity="0.55"/>
+  <ellipse cx="368" cy="264" rx="18" ry="10" fill="#F472B6" opacity="0.55"/>
+  <!-- Feet -->
+  <ellipse cx="212" cy="434" rx="26" ry="14" fill="#F59E0B"/>
+  <ellipse cx="300" cy="434" rx="26" ry="14" fill="#F59E0B"/>
+</svg>
