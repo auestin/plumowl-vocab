@@ -61,7 +61,7 @@ export function App() {
   const [showIosInstallHint, setShowIosInstallHint] = useState(false);
 
   const dirtyRef = useRef(false);
-  const initialSyncDoneRef = useRef(false);
+  const initialSyncDoneRef = useRef('');
   const syncingRef = useRef(false);
   const latestWordsRef = useRef(words);
   const latestProfileRef = useRef(profile);
@@ -196,14 +196,17 @@ export function App() {
     }
   };
 
-  // Auto-sync once when app launches (or right after gasUrl is configured)
+  // Auto-sync once when app launches (or right after a valid GAS /exec URL + PIN is ready)
   useEffect(() => {
-    if (!settings.gasUrl.trim()) return;
-    if (!initialSyncDoneRef.current) {
-      initialSyncDoneRef.current = true;
+    const url = settings.gasUrl.trim();
+    const isValidGas = url.startsWith('https://script.google.com/') && url.endsWith('/exec');
+    if (!isValidGas) return;
+    const syncKey = `${url}::${settings.syncPin.trim()}`;
+    if (initialSyncDoneRef.current !== syncKey) {
+      initialSyncDoneRef.current = syncKey;
       runSync(settings, true);
     }
-  }, [settings.gasUrl]);
+  }, [settings.gasUrl, settings.syncPin]);
 
   // Auto-sync 2.5s after any word or study progress change
   useEffect(() => {
