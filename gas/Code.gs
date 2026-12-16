@@ -239,7 +239,14 @@ function handleGemini(prompt) {
     });
   }
 
-  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  const models = [
+    'gemini-2.5-flash-lite',
+    'gemini-3.5-flash-lite',
+    'gemini-2.5-flash',
+    'gemini-3.8-flash',
+    'gemini-flash-lite-latest',
+    'gemini-flash-latest',
+  ];
   let lastError = '';
 
   for (let i = 0; i < models.length; i++) {

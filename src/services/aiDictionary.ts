@@ -88,9 +88,20 @@ async function callGeminiPrompt(
   }
 
   // 3. Direct call using the user's private on-device Gemini API key (stored ONLY in localStorage)
-  const deviceKey = (settings.localGeminiKey || '').trim().replace(/^["']|["']$/g, '');
+  const deviceKey = (settings.localGeminiKey || '')
+    .trim()
+    .replace(/^GOOGLE_API_KEY\s*=\s*/i, '')
+    .replace(/^["']|["']$/g, '')
+    .trim();
   if (deviceKey) {
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    const models = [
+      'gemini-2.5-flash-lite',
+      'gemini-3.5-flash-lite',
+      'gemini-2.5-flash',
+      'gemini-3.8-flash',
+      'gemini-flash-lite-latest',
+      'gemini-flash-latest',
+    ];
     let lastErr = '';
     for (const model of models) {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(deviceKey)}`;
